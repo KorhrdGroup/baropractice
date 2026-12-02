@@ -30,6 +30,9 @@ const UTM_MATERIAL: Record<string, string> = {
   chat: "채팅",
   form: "폼",
   call: "대표전화",
+  // 네이버 광고 상품 (2026-12-02 — /naver/powercontents 가 「네이버」만 남던 것)
+  powercontents: "파워컨텐츠",
+  powerlink: "파워링크",
 };
 
 const UTM_CHANNEL: Record<string, string> = {
@@ -54,7 +57,8 @@ function PracticeForm() {
     const channel = UTM_CHANNEL[src] ?? (src || "직접유입");
     // 소재는 한글 표기 우선(blog_id) → 영문 campaign 은 매핑표로 변환.
     // 매핑에 없는 값(recruitment 등)은 소재 없이 채널만 기록한다.
-    const raw = searchParams.get("blog_id") ?? searchParams.get("utm_campaign");
+    // /{채널}/{소재} 주소는 material_id · utm_campaign=material_{소재} 로 넘어온다 — 앞의 material_ 은 떼고 본다
+    const raw = (searchParams.get("blog_id") ?? searchParams.get("material_id") ?? searchParams.get("utm_campaign"))?.replace(/^material_/i, "") ?? null;
     const material = raw ? (UTM_MATERIAL[raw.toLowerCase()] ?? raw) : "";
     const known = raw ? /[가-힣]/.test(material) : false;
     return known ? `${channel}_${material}` : channel;
