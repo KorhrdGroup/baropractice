@@ -68,6 +68,8 @@ export async function sendAlimtalk(data: AlimtalkData): Promise<{ success: boole
 
   const receiverPhone = data.contact.replace(/-/g, '');
   const message = templateMessage;
+  // 템플릿에 버튼(채널추가 등)이 있으면 Vercel env ALIGO_TEMPLATE_BUTTON 에 버튼 JSON 을 넣는다. 없으면 안 보낸다.
+  const button = process.env.ALIGO_TEMPLATE_BUTTON;
 
   const proxyUrl = process.env.PROXY_URL;
   const proxySecret = process.env.PROXY_SECRET;
@@ -94,6 +96,7 @@ export async function sendAlimtalk(data: AlimtalkData): Promise<{ success: boole
           receiver_1: receiverPhone,
           subject_1: process.env.ALIGO_TEMPLATE_SUBJECT || '상담 신청 접수 안내',
           message_1: message,
+          ...(button ? { button_1: button } : {}),
           failover: 'N',
         }),
       });
@@ -115,6 +118,7 @@ export async function sendAlimtalk(data: AlimtalkData): Promise<{ success: boole
       formData.append('receiver_1', receiverPhone);
       formData.append('subject_1', process.env.ALIGO_TEMPLATE_SUBJECT || '상담 신청 접수 안내');
       formData.append('message_1', message);
+      if (button) formData.append('button_1', button);
       formData.append('failover', 'N');
       const response = await fetch('https://kakaoapi.aligo.in/akv10/alimtalk/send/', {
         method: 'POST',

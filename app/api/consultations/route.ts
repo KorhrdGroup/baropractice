@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { sendAlimtalk } from '@/lib/kakao';
 
 // ─── 실습상담신청 접수 ────────────────────────────────────────────────────────
 // baropractice 랜딩에서 들어온 신청을 그룹 DB(practice_consultations)에 쌓는다.
@@ -87,6 +88,11 @@ export async function POST(request: NextRequest) {
       console.error('[practice-consultations] insert error:', error);
       return NextResponse.json({ error: '저장에 실패했습니다.' }, { status: 500 });
     }
+
+    // 신청자에게 접수 알림톡 (템플릿은 Vercel env ALIGO_TEMPLATE_CODE / ALIGO_TEMPLATE_MESSAGE).
+    // 실패해도 신청 저장은 이미 끝났으므로 응답은 그대로 성공.
+    const kakao = await sendAlimtalk({ contact: phone });
+    if (!kakao.success) console.error('[practice-consultations] 알림톡 실패:', kakao.error);
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (e) {
