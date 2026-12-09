@@ -33,6 +33,8 @@ const UTM_MATERIAL: Record<string, string> = {
   // 네이버 광고 상품 (2026-12-02 — /naver/powercontents 가 「네이버」만 남던 것)
   powercontents: "파워컨텐츠",
   powerlink: "파워링크",
+  // 2026-12-09 — /naver/blog 신청이 「네이버」만 남던 것
+  blog: "블로그",
 };
 
 const UTM_CHANNEL: Record<string, string> = {
